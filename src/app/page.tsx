@@ -8,10 +8,17 @@ import { SplitText } from "gsap/SplitText";
 gsap.registerPlugin(CustomEase, SplitText);
 CustomEase.create("hop", "0.85, 0, 0.15, 1");
 
-const NAME = "Elara Vandenberg";
+const NAME = "Lebogang Sekwati";
 const NAV_ITEMS = ["Runway", "Lookbook", "Campaigns", "Biography"];
 const OVERLAY_WORDS = ["Structure", "Designed Identity", "Welcome"];
-const IMAGES = ["/img_1.jpg", "/img_2.jpg", "/img_3.jpg", "/img_4.jpg", "/img_5.jpg"];
+// Three portraits fill five frames; the front-facing one is the center hero.
+const IMAGES = [
+  "/portrait_1.jpg",
+  "/portrait_2.jpg",
+  "/portrait_3.jpg",
+  "/portrait_1.jpg",
+  "/portrait_2.jpg",
+];
 const HERO_IMAGE_INDEX = 2;
 
 export default function Home() {
@@ -108,7 +115,7 @@ export default function Home() {
 
         <div className="hero-images">
           {IMAGES.map((src, i) => (
-            <div key={src} className={i === HERO_IMAGE_INDEX ? "img hero-img" : "img"}>
+            <div key={i} className={i === HERO_IMAGE_INDEX ? "img hero-img" : "img"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" />
             </div>
