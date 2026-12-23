@@ -1,69 +1,124 @@
-import Image from "next/image";
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(CustomEase, SplitText);
+CustomEase.create("hop", "0.85, 0, 0.15, 1");
+
+const NAME = "Elara Vandenberg";
+const NAV_ITEMS = ["Runway", "Lookbook", "Campaigns", "Biography"];
+const OVERLAY_WORDS = ["Structure", "Designed Identity", "Welcome"];
+const IMAGES = ["/img_1.jpg", "/img_2.jpg", "/img_3.jpg", "/img_4.jpg", "/img_5.jpg"];
+const HERO_IMAGE_INDEX = 2;
 
 export default function Home() {
+  const root = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const counter = { value: 0 };
+
+      SplitText.create(".hero-header h1", {
+        type: "words",
+        mask: "words",
+        wordsClass: "word",
+      });
+
+      const counterTl = gsap.timeline({ delay: 0.5 });
+      const overlayTextTl = gsap.timeline({ delay: 0.75 });
+      const revealTl = gsap.timeline({ delay: 0.5 });
+
+      counterTl.to(counter, {
+        value: 100,
+        duration: 5,
+        ease: "power2.out",
+        onUpdate: () => {
+          if (counterRef.current) {
+            counterRef.current.textContent = String(Math.floor(counter.value));
+          }
+        },
+      });
+
+      overlayTextTl
+        .to(".overlay-text", { y: "0", duration: 0.75, ease: "hop" })
+        .to(".overlay-text", { y: "-2rem", duration: 0.75, ease: "hop", delay: 0.75 })
+        .to(".overlay-text", { y: "-4rem", duration: 0.75, ease: "hop", delay: 0.75 })
+        .to(".overlay-text", { y: "-6rem", duration: 0.75, ease: "hop", delay: 1 });
+
+      revealTl
+        .to(".img", { y: 0, opacity: 1, stagger: 0.05, duration: 1, ease: "hop" })
+        .to(".hero-images", { gap: "0.75vw", duration: 1, delay: 0.5, ease: "hop" })
+        .to(".img", { scale: 1, duration: 1, ease: "hop" }, "<")
+        .to(".img:not(.hero-img)", {
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
+          duration: 1,
+          stagger: 0.1,
+          ease: "hop",
+        })
+        .to(".hero-img", { scale: 2, duration: 1, ease: "hop" })
+        .to(".hero-overlay", {
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
+          duration: 1,
+          ease: "hop",
+        })
+        .to(
+          ".hero-header h1 .word",
+          { y: "0", duration: 0.75, stagger: 0.1, ease: "power3.out" },
+          "-=0.5"
+        );
+    }, root);
+
+    // Reverts tweens and the SplitText markup (also handles React Strict Mode re-runs)
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div ref={root}>
+      <nav>
+        <div className="nav-logo">
+          <a href="#">{NAME}</a>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="nav-items">
+          {NAV_ITEMS.map((item) => (
+            <a key={item} href="#">
+              {item}
+            </a>
+          ))}
         </div>
-      </main>
+      </nav>
+
+      <section className="hero">
+        <div className="hero-overlay">
+          <div className="counter">
+            <h1 ref={counterRef}>0</h1>
+          </div>
+
+          <div className="overlay-text-container">
+            <div className="overlay-text">
+              {OVERLAY_WORDS.map((word) => (
+                <p key={word}>{word}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-images">
+          {IMAGES.map((src, i) => (
+            <div key={src} className={i === HERO_IMAGE_INDEX ? "img hero-img" : "img"}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" />
+            </div>
+          ))}
+        </div>
+
+        <div className="hero-header">
+          <h1>{NAME}</h1>
+        </div>
+      </section>
     </div>
   );
 }
