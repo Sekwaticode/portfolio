@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,25 +13,17 @@ import ContributionSkyline, { type ContributionDay } from "@/components/ui/contr
 import { LetsWorkTogether } from "@/components/ui/lets-work-section";
 import { MarqueeLogoScroller, type Logo } from "@/components/ui/marquee-logo-scroller";
 import { SiteStories } from "@/components/site-stories";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteNav } from "@/components/site-nav";
 
 gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
 CustomEase.create("hop", "0.85, 0, 0.15, 1");
 
 const NAME = "Lebogang Sekwati";
-const ROLE = "Designer & Developer";
-const NAV_ITEMS = [
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Work", href: "#work" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Contact", href: "#contact" },
-];
 const OVERLAY_WORDS = ["Designer", "Developer", "Welcome"];
 // Contribution colors from quiet to busy, for each theme.
 const ACTIVITY_COLORS = {
-  light: ["#b5cfdd", "#679cbc", "#336b8e", "#0c324a"],
-  dark: ["#2b5d7b", "#4a83a6", "#9cc0d4", "#fef1d5"],
+  light: ["#f0bfa9", "#de7f70", "#c11720", "#74101a"],
+  dark: ["#7d2229", "#b53a40", "#f08a80", "#fef1d5"],
 };
 // Three portraits fill five frames; the front-facing one is the center hero.
 const IMAGES = [
@@ -45,7 +38,7 @@ const HERO_IMAGE_INDEX = 2;
 // The public contact details from sekwaticode.com.
 const EMAIL = "info@sekwaticode.com";
 const WHATSAPP_URL = `https://wa.me/27696731098?text=${encodeURIComponent(
-  "Hi Lebogang, I'd like to book a call about a project."
+  "Hi Lebogang, I saw your portfolio and I'd like to talk about a role."
 )}`;
 
 // Soft tints of each brand color, so the logo and name stay readable on hover.
@@ -63,6 +56,7 @@ const TECH_STACK: Logo[] = [
   { alt: "JavaScript", src: "/logos/javascript.svg", gradient: tint("#F7DF1E") },
   { alt: "React", src: "/logos/react.svg", gradient: tint("#61DAFB") },
   { alt: "TypeScript", src: "/logos/typescript.svg", gradient: tint("#3178C6") },
+  { alt: "Tailwind CSS", src: "/logos/tailwindcss.svg", gradient: tint("#06B6D4") },
   { alt: "Node.js", src: "/logos/nodejs.svg", gradient: tint("#5FA04E") },
   { alt: "Supabase", src: "/logos/supabase.svg", gradient: tint("#3ECF8E") },
   { alt: "REST APIs", src: "/logos/rest-api.svg", gradient: tint("#0F766E"), imageClassName: BRIGHTEN },
@@ -150,26 +144,24 @@ export function Home({ githubUsername, contributions }: HomeProps) {
     return () => ctx.revert();
   }, []);
 
+  // The pinned cards add height after the browser has already jumped to a #link.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      ScrollTrigger.refresh();
+      document.getElementById(id)?.scrollIntoView();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div ref={root}>
-      <nav className="site-nav" aria-label="Main">
-        <div className="site-nav-inner">
-          <a href="#" className="label" aria-label={`${NAME}, back to top`}>
-            <span className="site-nav-short">LS</span>
-            <span className="site-nav-long">
-              {NAME} <span className="text-muted-foreground">/ {ROLE}</span>
-            </span>
-          </a>
-          <div className="site-nav-links">
-            {NAV_ITEMS.map(({ label, href }) => (
-              <a key={href} href={href} className="label">
-                {label}
-              </a>
-            ))}
-            <ThemeToggle />
-          </div>
-        </div>
-      </nav>
+      <SiteNav onHome />
 
       <section className="hero">
         <div className="hero-overlay">
@@ -211,9 +203,29 @@ export function Home({ githubUsername, contributions }: HomeProps) {
       <AboutText
         tag="About me"
         lead="Hello, I'm Lebogang."
-        text="I design and build for the web, from the first sketch in Figma to the database behind the finished page, with React, Next.js, TypeScript and Node.js."
-        closing="From first idea to finished site."
+        text="I turn Figma designs and rough ideas into responsive, working screens with React, Next.js, TypeScript and Tailwind CSS, using AI tools like Claude Code."
+        closing="From rough idea to live site."
       />
+
+      <section className="section" aria-labelledby="qualification-heading">
+        <div className="section-header">
+          <h2 id="qualification-heading" className="section-title">
+            Qualification
+          </h2>
+          <p className="section-note">Issued by MICT SETA on 10 July 2024.</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-8 rounded-[var(--radius-card)] border bg-surface p-6 sm:p-10">
+          <div>
+            <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">
+              National Certificate: Information Technology: Systems Development
+            </h3>
+            <p className="label mt-3 text-muted-foreground">NQF Level 5</p>
+          </div>
+          <Link href="/certificate" className="button">
+            View certificate
+          </Link>
+        </div>
+      </section>
 
       <section className="section" aria-labelledby="github-heading">
         <div className="section-header">
@@ -243,7 +255,7 @@ export function Home({ githubUsername, contributions }: HomeProps) {
           <h2 id="work-heading" className="section-title">
             Recent work
           </h2>
-          <p className="section-note">Websites I&apos;ve built. Tap one to see its story.</p>
+          <p className="section-note">Live websites I&apos;ve built. Tap one to see its story.</p>
         </div>
         <SiteStories />
       </section>
@@ -253,7 +265,7 @@ export function Home({ githubUsername, contributions }: HomeProps) {
       <LetsWorkTogether
         email={EMAIL}
         bookingHref={WHATSAPP_URL}
-        bookingLabel="Book a call on WhatsApp"
+        bookingLabel="Message me on WhatsApp"
       />
     </div>
   );

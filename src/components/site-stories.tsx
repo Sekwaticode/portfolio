@@ -14,6 +14,10 @@ interface Site {
   logo: string;
   background: string;
   screens: number;
+  /** Gives the circle a glow, for a standout project. */
+  featured?: boolean;
+  /** The icon is already a full circle, so it needs no padding or background. */
+  roundIcon?: boolean;
 }
 
 // Images live in public/stories/<id>: icon, logo, and 1.webp, 2.webp, ...
@@ -37,6 +41,18 @@ const SITES: Site[] = [
     logo: "logo.png",
     background: "#000000",
     screens: 2,
+  },
+  {
+    id: "coverpro",
+    name: "CoverPro",
+    description: "Hire trusted pros. Pay when it's done right.",
+    href: "https://sekwaticode.co.za/",
+    icon: "icon.png",
+    logo: "logo.png",
+    background: "#17131F",
+    screens: 2,
+    featured: true,
+    roundIcon: true,
   },
   {
     id: "sekwaticode",
@@ -87,14 +103,15 @@ export function SiteStories() {
   const [active, setActive] = useState(-1);
 
   return (
-    <ul className="mx-auto flex w-max max-w-full list-none items-start gap-3 overflow-x-auto py-2 sm:gap-8">
+    <ul className="mx-auto flex max-w-72 list-none flex-wrap items-start justify-center gap-x-3 gap-y-8 py-2 sm:max-w-none sm:gap-x-8">
       {ROW.map(({ site, stories }, i) => (
         <li key={site.id} className="shrink-0">
           <StoryViewer
             stories={stories}
             username={site.name}
             avatar={`/stories/${site.id}/${site.icon}`}
-            avatarBackground={site.background}
+            avatarBackground={site.roundIcon ? undefined : site.background}
+            featured={site.featured}
             open={active === i}
             // Ignore late calls from a viewer that is already closing.
             onOpenChange={(open) => setActive((now) => (open ? i : now === i ? -1 : now))}

@@ -17,7 +17,7 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Lebogang Sekwati",
-  description: "Portfolio of Lebogang Sekwati, designer and developer.",
+  description: "Portfolio of Lebogang Sekwati, designer and front-end developer working with React, Next.js, TypeScript and Tailwind CSS.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -53,7 +53,7 @@ export function AboutText({ tag, lead, text, closing }: AboutTextProps) {
               </span>
             ))}
           </p>
-          <p className="text-accent">{closing}</p>
+          <p className="text-foreground dark:text-accent">{closing}</p>
         </div>
       </div>
     </section>

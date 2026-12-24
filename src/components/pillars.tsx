@@ -7,9 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const PILLARS = [
-  { title: "Interactive Web Experiences", image: "/portrait_1.jpg" },
-  { title: "Thoughtful Design Language", image: "/portrait_3.jpg" },
-  { title: "Visual Design Systems", image: "/portrait_2.jpg" },
+  { title: "React and Next.js", image: "/portrait_1.jpg" },
+  { title: "Figma to Working UI", image: "/portrait_3.jpg" },
+  { title: "APIs and Supabase", image: "/portrait_2.jpg" },
 ];
 
 // How far through the pinned scroll the cards split apart, then turn over.
@@ -73,9 +73,9 @@ export function Pillars() {
 
   return (
     // The wrapper keeps React's own element in place while GSAP pins the section.
-    <div ref={rootRef} id="services">
+    <div ref={rootRef} id="skills">
       <section className="pillars" aria-labelledby="pillars-heading">
-        <h2 id="pillars-heading" className="section-title">Three pillars with one purpose</h2>
+        <h2 id="pillars-heading" className="section-title">What I bring to a team</h2>
         <div className="pillars-cards">
           {PILLARS.map(({ title, image }, i) => (
             <div key={title} className="pillar">

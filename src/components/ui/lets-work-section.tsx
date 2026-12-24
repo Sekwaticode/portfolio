@@ -185,7 +185,7 @@ export function LetsWorkTogether({
             <span className="relative inline-flex size-2 rounded-full bg-[var(--blue)]" />
           </span>
           <span className="label text-muted-foreground">
-            Available for projects
+            Open to opportunities
           </span>
         </div>
 
@@ -199,7 +199,7 @@ export function LetsWorkTogether({
             <h2
               id="contact-heading"
               className={cn(
-                "relative text-center text-5xl leading-none font-medium tracking-[-0.04em] text-foreground transition-all duration-700 sm:text-6xl md:text-7xl lg:text-8xl",
+                "relative text-center text-5xl leading-none font-medium tracking-[-0.04em] text-heading transition-all duration-700 sm:text-6xl md:text-7xl lg:text-8xl",
                 EASE
               )}
               style={{
@@ -218,7 +218,7 @@ export function LetsWorkTogether({
               <span className="block overflow-hidden pb-[0.15em]">
                 <span
                   className={cn(
-                    "block text-muted-foreground/60 transition-transform delay-75 duration-700",
+                    "block text-foreground transition-transform delay-75 duration-700",
                     EASE
                   )}
                   style={{ transform: isActive ? "translateY(-8%)" : "translateY(0)" }}
@@ -281,8 +281,7 @@ export function LetsWorkTogether({
           }}
         >
           <p className="section-note">
-            Have a project in mind? I&apos;d love to hear about it. Let&apos;s create something
-            exceptional together.
+            Hiring? I&apos;d love to hear about the role and the team behind it.
           </p>
           <a
             href={`mailto:${email}`}

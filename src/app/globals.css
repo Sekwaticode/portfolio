@@ -9,15 +9,17 @@
   --red: #c11720;
   --blue: #679cbc;
   --cream: #fef1d5;
+  --maroon: #3b080c; /* a deep shade of the red */
 
   color-scheme: light;
   --background: var(--cream);
   --foreground: var(--navy);
   --surface: #fff9ea;
+  --heading: var(--red);
   --accent: var(--red);
   --accent-foreground: var(--cream);
-  --muted-foreground: #48626f;
-  --border: #dccfb4;
+  --muted-foreground: #6b4b46;
+  --border: #e6c9ae;
 
   --primary: var(--accent);
   --primary-foreground: var(--accent-foreground);
@@ -35,14 +37,15 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: var(--navy);
+  --background: var(--maroon);
   --foreground: var(--cream);
-  --surface: #143f5b;
-  /* Red text is too dark to read on navy, so blue takes over here. */
-  --accent: var(--blue);
-  --accent-foreground: var(--navy);
-  --muted-foreground: #b5c3c5;
-  --border: #2c546d;
+  --surface: #561016;
+  --heading: var(--cream);
+  /* The palette red is too dark to read on maroon, so text uses a lighter one. */
+  --accent: #ff8f85;
+  --accent-foreground: var(--maroon);
+  --muted-foreground: #dcb9ab;
+  --border: #742229;
 }
 
 @theme inline {
@@ -58,6 +61,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-surface: var(--surface);
+  --color-heading: var(--heading);
   --color-border: var(--border);
   --color-ring: var(--ring);
 }
@@ -120,6 +125,7 @@
   }
 
   .section-title {
+    color: var(--heading);
     font-size: var(--title-size);
     font-weight: 500;
     letter-spacing: -0.04em;
@@ -147,9 +153,24 @@
   a.label:hover {
     color: var(--accent);
   }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.875rem 1.75rem;
+    background-color: var(--red);
+    color: var(--cream);
+    font-weight: 500;
+    transition: background-color 0.2s;
+  }
+
+  .button:hover {
+    background-color: color-mix(in srgb, var(--red) 82%, black);
+  }
 }
 
-/* Hidden until the intro finishes; see home.tsx. */
+/* Hidden on the home page until the intro finishes; see home.tsx. */
 .site-nav {
   position: fixed;
   inset: 0 0 auto;
@@ -157,6 +178,10 @@
   visibility: hidden;
   background-color: color-mix(in srgb, var(--background) 82%, transparent);
   backdrop-filter: blur(12px);
+}
+
+.site-nav-shown {
+  visibility: visible;
 }
 
 .site-nav-inner {
@@ -187,13 +212,13 @@
   overflow: hidden;
 }
 
-/* The opposite color of the page, so wiping it away reads as a reveal. */
+/* Red that wipes away to reveal the page. */
 .hero-overlay {
   position: absolute;
   width: 100%;
   height: 100svh;
-  background-color: var(--foreground);
-  color: var(--background);
+  background-color: var(--red);
+  color: var(--cream);
   clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
   will-change: clip-path;
   z-index: 0;
@@ -259,6 +284,7 @@
 }
 
 .hero-header h1 {
+  color: var(--heading);
   text-transform: uppercase;
   text-align: center;
   font-size: 15vw;
@@ -274,6 +300,7 @@
 
 /* Also limited by height, because the pinned text has to fit on one screen. */
 .about-text {
+  color: var(--heading);
   max-width: 72rem;
   font-size: clamp(2.125rem, min(5vw, 8.5svh), 4.5rem);
   font-weight: 500;
@@ -327,8 +354,8 @@
   align-items: center;
   padding: 2rem;
   text-align: center;
-  background-color: var(--foreground);
-  color: var(--background);
+  background-color: #8f1219;
+  color: var(--cream);
 }
 
 .pillar:nth-child(2) .pillar-back {
@@ -430,6 +457,28 @@
   }
 }
 
+/* Soft glow behind the circle of a standout project. */
+.story-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 1.75rem 0.35rem color-mix(in srgb, var(--accent) 65%, transparent);
+  animation: story-glow 3s infinite ease-in-out;
+}
+
+@keyframes story-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-glow::before {
+    animation: none;
+  }
+}
+
 .faq-container {
   display: flex;
   flex-direction: column;
@@ -459,18 +508,20 @@
   position: relative;
   max-width: min(70%, 44rem);
   padding: 1.5rem 2rem;
+  border: 1px solid var(--border);
   border-radius: 2rem;
   overflow: hidden;
 }
 
 .faq-question {
-  background-color: var(--blue);
-  color: var(--navy);
+  background-color: var(--surface);
+  color: var(--foreground);
 }
 
 .faq-answer {
-  background-color: var(--foreground);
-  color: var(--background);
+  border-color: var(--red);
+  background-color: var(--red);
+  color: var(--cream);
 }
 
 .faq-content {

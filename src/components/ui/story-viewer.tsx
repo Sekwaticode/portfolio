@@ -21,6 +21,8 @@ export interface StoryViewerProps {
   avatar: string;
   /** Color behind the avatar, for logos with a transparent background. */
   avatarBackground?: string;
+  /** Adds a soft glow around the circle. */
+  featured?: boolean;
   timestamp?: string;
   /** Pass both to control the viewer from outside, e.g. to chain several. */
   open?: boolean;
@@ -77,6 +79,7 @@ interface StoryThumbnailProps {
   username: string;
   avatar: string;
   avatarBackground?: string;
+  featured?: boolean;
   viewedIndices: Set<number>;
   onClick: () => void;
   className?: string;
@@ -87,6 +90,7 @@ function StoryThumbnail({
   username,
   avatar,
   avatarBackground,
+  featured,
   viewedIndices,
   onClick,
   className,
@@ -108,7 +112,7 @@ function StoryThumbnail({
       )}
       aria-label={`View ${username}'s stories`}
     >
-      <div className="relative w-[72px] h-[72px] md:w-28 md:h-28">
+      <div className={cn("relative w-[72px] h-[72px] md:w-28 md:h-28", featured && "story-glow")}>
         <svg
           className="absolute inset-0 w-full h-full"
           viewBox="0 0 100 100"
@@ -717,6 +721,7 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
       username,
       avatar,
       avatarBackground,
+      featured,
       timestamp,
       open,
       onOpenChange,
@@ -783,6 +788,7 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
               username={username}
               avatar={avatar}
               avatarBackground={avatarBackground}
+              featured={featured}
               viewedIndices={viewedIndices}
               onClick={handleOpen}
             />

@@ -8,26 +8,52 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FAQS = [
   {
-    question: "Do you work with teams outside your timezone?",
+    question: "What kind of developer are you?",
     answer: [
-      "Every day, and it's never been a problem.",
-      "We keep a few overlapping hours for live calls, and everything else runs async through a shared board.",
-      "You always know what's happening, wherever you are.",
+      "A front-end developer who also designs. I turn Figma designs and rough ideas into responsive pages and reusable components.",
+      "I work in React, Next.js, TypeScript and Tailwind CSS.",
     ],
   },
   {
-    question: "What happens after the project ships?",
+    question: "Do you build with AI tools?",
     answer: [
-      "We don't disappear the moment it's live.",
-      "You get thirty days of support to catch anything that slipped through, no questions asked.",
-      "After that, we're one message away whenever you need us.",
+      "Yes. I built this portfolio with Claude Code: I set the direction, reviewed each version and changed what didn't work.",
+      "It was checked with TypeScript, ESLint and a production build, then tested in the browser at phone and desktop sizes.",
     ],
   },
   {
-    question: "Who actually owns the work?",
+    question: "Can you connect a front end to a back end?",
     answer: [
-      "You do, all of it.",
-      "Once the project is paid for, the code, the designs and the accounts are handed over to you.",
+      "Yes. I work with REST and GraphQL APIs, and with Supabase and PostgreSQL for data.",
+      "I also use Node.js and Express, so I can follow a problem past the browser.",
+    ],
+  },
+  {
+    question: "Can I see something you've built?",
+    answer: [
+      "Yes, and it's live. I built the sites for Jabula Crane Hire, The Virtual Boardroom SA and Surface Company, as well as my own, Sekwaticode. Each one is under Recent work, with a link.",
+      "This page is an example too. It adapts to phones, has light and dark themes, and calms its animations if your device asks for less motion.",
+    ],
+  },
+  {
+    question: "What is the best project you've built and why?",
+    answer: [
+      "CoverPro. An escrow based service marketplace.",
+      "Not only was it technically challenging with GraphQL and REST API but it also solves a real problem in the gig economy regarding frauds and scams.",
+    ],
+  },
+  {
+    question: "Do you have a qualification?",
+    answer: [
+      "Yes. I hold the National Certificate: Information Technology: Systems Development, at NQF Level 5.",
+      "MICT SETA issued it in July 2024, and you can view the certificate on this site.",
+    ],
+  },
+  {
+    question: "How do we take this further?",
+    answer: [
+      "Send me a WhatsApp or an email with the details of the role.",
+      "Both are at the bottom of this page.",
     ],
   },
 ];
@@ -173,7 +199,7 @@ export function Faq() {
         <h2 id="faq-heading" className="section-title">
           Let&apos;s Chat
         </h2>
-        <p className="section-note">What people usually ask before we start.</p>
+        <p className="section-note">A few answers before we speak.</p>
       </div>
 
       <div className="faq-container">
