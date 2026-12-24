@@ -3,18 +3,35 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { AboutLetter } from "@/components/about-letter";
+import { AboutText } from "@/components/about-text";
+import { Faq } from "@/components/faq";
+import { Pillars } from "@/components/pillars";
 import ContributionSkyline, { type ContributionDay } from "@/components/ui/contribution-skyline";
+import { LetsWorkTogether } from "@/components/ui/lets-work-section";
 import { MarqueeLogoScroller, type Logo } from "@/components/ui/marquee-logo-scroller";
 import { SiteStories } from "@/components/site-stories";
+import { ThemeToggle } from "@/components/theme-toggle";
 
-gsap.registerPlugin(CustomEase, SplitText);
+gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
 CustomEase.create("hop", "0.85, 0, 0.15, 1");
 
 const NAME = "Lebogang Sekwati";
-const NAV_ITEMS = ["Runway", "Lookbook", "Campaigns", "Biography"];
-const OVERLAY_WORDS = ["Structure", "Designed Identity", "Welcome"];
+const ROLE = "Designer & Developer";
+const NAV_ITEMS = [
+  { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
+  { label: "Work", href: "#work" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Contact", href: "#contact" },
+];
+const OVERLAY_WORDS = ["Designer", "Developer", "Welcome"];
+// Contribution colors from quiet to busy, for each theme.
+const ACTIVITY_COLORS = {
+  light: ["#b5cfdd", "#679cbc", "#336b8e", "#0c324a"],
+  dark: ["#2b5d7b", "#4a83a6", "#9cc0d4", "#fef1d5"],
+};
 // Three portraits fill five frames; the front-facing one is the center hero.
 const IMAGES = [
   "/portrait_1.jpg",
@@ -25,12 +42,21 @@ const IMAGES = [
 ];
 const HERO_IMAGE_INDEX = 2;
 
-// Pale tints of each brand color, so the logo stays readable on hover.
+// The public contact details from sekwaticode.com.
+const EMAIL = "info@sekwaticode.com";
+const WHATSAPP_URL = `https://wa.me/27696731098?text=${encodeURIComponent(
+  "Hi Lebogang, I'd like to book a call about a project."
+)}`;
+
+// Soft tints of each brand color, so the logo and name stay readable on hover.
 const tint = (color: string) => ({
-  from: `color-mix(in srgb, ${color} 8%, white)`,
-  via: `color-mix(in srgb, ${color} 20%, white)`,
-  to: `color-mix(in srgb, ${color} 40%, white)`,
+  from: `color-mix(in srgb, ${color} 12%, var(--surface))`,
+  via: `color-mix(in srgb, ${color} 22%, var(--surface))`,
+  to: `color-mix(in srgb, ${color} 38%, var(--surface))`,
 });
+// Lifts logos that are too dark for the dark theme.
+const INVERT = "dark:invert";
+const BRIGHTEN = "dark:brightness-[1.7]";
 const TECH_STACK: Logo[] = [
   { alt: "HTML", src: "/logos/html.svg", gradient: tint("#E34F26") },
   { alt: "CSS", src: "/logos/css.svg", gradient: tint("#1572B6") },
@@ -39,15 +65,15 @@ const TECH_STACK: Logo[] = [
   { alt: "TypeScript", src: "/logos/typescript.svg", gradient: tint("#3178C6") },
   { alt: "Node.js", src: "/logos/nodejs.svg", gradient: tint("#5FA04E") },
   { alt: "Supabase", src: "/logos/supabase.svg", gradient: tint("#3ECF8E") },
-  { alt: "REST APIs", src: "/logos/rest-api.svg", gradient: tint("#0F766E") },
+  { alt: "REST APIs", src: "/logos/rest-api.svg", gradient: tint("#0F766E"), imageClassName: BRIGHTEN },
   { alt: "GraphQL APIs", src: "/logos/graphql.svg", gradient: tint("#E10098") },
-  { alt: "Express", src: "/logos/express.svg", gradient: tint("#737373") },
-  { alt: "Jasmine", src: "/logos/jasmine.svg", gradient: tint("#8A4182") },
+  { alt: "Express", src: "/logos/express.svg", gradient: tint("#737373"), imageClassName: INVERT },
+  { alt: "Jasmine", src: "/logos/jasmine.svg", gradient: tint("#8A4182"), imageClassName: BRIGHTEN },
   { alt: "Figma", src: "/logos/figma.svg", gradient: tint("#A259FF") },
-  { alt: "PostgreSQL", src: "/logos/postgresql.svg", gradient: tint("#4169E1") },
-  { alt: "Next.js", src: "/logos/nextjs.svg", gradient: tint("#737373") },
+  { alt: "PostgreSQL", src: "/logos/postgresql.svg", gradient: tint("#4169E1"), imageClassName: BRIGHTEN },
+  { alt: "Next.js", src: "/logos/nextjs.svg", gradient: tint("#737373"), imageClassName: INVERT },
   { alt: "Claude", src: "/logos/claude.svg", gradient: tint("#D97757") },
-  { alt: "ChatGPT", src: "/logos/chatgpt.svg", gradient: tint("#10A37F") },
+  { alt: "ChatGPT", src: "/logos/chatgpt.svg", gradient: tint("#10A37F"), imageClassName: INVERT },
 ];
 
 interface HomeProps {
@@ -57,7 +83,7 @@ interface HomeProps {
 
 export function Home({ githubUsername, contributions }: HomeProps) {
   const root = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLHeadingElement>(null);
+  const counterRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -110,7 +136,14 @@ export function Home({ githubUsername, contributions }: HomeProps) {
           ".hero-header h1 .word",
           { y: "0", duration: 0.75, stagger: 0.1, ease: "power3.out" },
           "-=0.5"
-        );
+        )
+        .to(".site-nav", { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, "<");
+
+      // Anyone who scrolls on, or reloads further down, gets the menu straight away.
+      ScrollTrigger.create({
+        start: () => window.innerHeight * 0.5,
+        onEnter: () => gsap.set(".site-nav", { autoAlpha: 1 }),
+      });
     }, root);
 
     // Reverts tweens and the SplitText markup (also handles React Strict Mode re-runs)
@@ -119,29 +152,37 @@ export function Home({ githubUsername, contributions }: HomeProps) {
 
   return (
     <div ref={root}>
-      <nav>
-        <div className="nav-logo">
-          <a href="#">{NAME}</a>
-        </div>
-        <div className="nav-items">
-          {NAV_ITEMS.map((item) => (
-            <a key={item} href={item === "Biography" ? "#about" : "#"}>
-              {item}
-            </a>
-          ))}
+      <nav className="site-nav" aria-label="Main">
+        <div className="site-nav-inner">
+          <a href="#" className="label" aria-label={`${NAME}, back to top`}>
+            <span className="site-nav-short">LS</span>
+            <span className="site-nav-long">
+              {NAME} <span className="text-muted-foreground">/ {ROLE}</span>
+            </span>
+          </a>
+          <div className="site-nav-links">
+            {NAV_ITEMS.map(({ label, href }) => (
+              <a key={href} href={href} className="label">
+                {label}
+              </a>
+            ))}
+            <ThemeToggle />
+          </div>
         </div>
       </nav>
 
       <section className="hero">
         <div className="hero-overlay">
-          <div className="counter">
-            <h1 ref={counterRef}>0</h1>
-          </div>
+          <p ref={counterRef} className="counter" aria-hidden="true">
+            0
+          </p>
 
           <div className="overlay-text-container">
             <div className="overlay-text">
               {OVERLAY_WORDS.map((word) => (
-                <p key={word}>{word}</p>
+                <p key={word} className="label">
+                  {word}
+                </p>
               ))}
             </div>
           </div>
@@ -165,49 +206,55 @@ export function Home({ githubUsername, contributions }: HomeProps) {
         title="Tech stack"
         description="The languages, frameworks and tools I work with."
         logos={TECH_STACK}
-        className="rounded-none border-x-0"
       />
 
-      <AboutLetter>
-        <h2 id="about-heading">Hello, I&apos;m Lebogang.</h2>
-        <p>
-          I build for the web, from the first sketch in Figma to the database behind the
-          finished page.
-        </p>
-        <p>
-          On the front end I work with React, Next.js and TypeScript. Behind it, I use Node.js
-          and Express, with PostgreSQL and Supabase for data, and REST and GraphQL APIs to
-          connect it all.
-        </p>
-        <p>I test my work with Jasmine, and I use Claude and ChatGPT along the way.</p>
-        <p>Thanks for opening my letter.</p>
-        <p>Lebogang Sekwati</p>
-      </AboutLetter>
+      <AboutText
+        tag="About me"
+        lead="Hello, I'm Lebogang."
+        text="I design and build for the web, from the first sketch in Figma to the database behind the finished page, with React, Next.js, TypeScript and Node.js."
+        closing="From first idea to finished site."
+      />
 
-      <section className="px-4 py-16 sm:px-8" aria-labelledby="github-heading">
-        <div className="mx-auto w-full max-w-[980px]">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 id="github-heading" className="text-3xl font-semibold tracking-tighter md:text-4xl">
-              GitHub activity
-            </h2>
-            <a href={`https://github.com/${githubUsername}`} target="_blank" rel="noreferrer">
-              @{githubUsername}
-            </a>
-          </div>
-          {contributions ? (
-            <ContributionSkyline data={contributions} />
-          ) : (
-            <p>My activity can&apos;t be loaded right now. You can see it on my GitHub profile.</p>
-          )}
+      <section className="section" aria-labelledby="github-heading">
+        <div className="section-header">
+          <h2 id="github-heading" className="section-title">
+            GitHub activity
+          </h2>
+          <a
+            href={`https://github.com/${githubUsername}`}
+            target="_blank"
+            rel="noreferrer"
+            className="label"
+          >
+            @{githubUsername}
+          </a>
         </div>
+        {contributions ? (
+          <ContributionSkyline data={contributions} palette={ACTIVITY_COLORS} />
+        ) : (
+          <p>My activity can&apos;t be loaded right now. You can see it on my GitHub profile.</p>
+        )}
       </section>
 
-      <section className="stories" aria-labelledby="stories-heading">
-        <h2 id="stories-heading" className="text-sm font-semibold">
-          Recent stories
-        </h2>
+      <Pillars />
+
+      <section id="work" className="section" aria-labelledby="work-heading">
+        <div className="section-header flex-col items-center text-center">
+          <h2 id="work-heading" className="section-title">
+            Recent work
+          </h2>
+          <p className="section-note">Websites I&apos;ve built. Tap one to see its story.</p>
+        </div>
         <SiteStories />
       </section>
+
+      <Faq />
+
+      <LetsWorkTogether
+        email={EMAIL}
+        bookingHref={WHATSAPP_URL}
+        bookingLabel="Book a call on WhatsApp"
+      />
     </div>
   );
 }

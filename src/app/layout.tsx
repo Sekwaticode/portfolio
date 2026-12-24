@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Mono, DM_Sans } from "next/font/google";
+import { ThemeScript } from "@/components/theme-script";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -16,13 +17,21 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Lebogang Sekwati",
-  description: "Portfolio and resume",
+  description: "Portfolio of Lebogang Sekwati, designer and developer.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmMono.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${dmSans.variable} ${dmMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
+        <ThemeScript />
+        {children}
+      </body>
     </html>
   );
 }

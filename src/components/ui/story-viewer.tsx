@@ -108,7 +108,7 @@ function StoryThumbnail({
       )}
       aria-label={`View ${username}'s stories`}
     >
-      <div className="relative w-[72px] h-[72px]">
+      <div className="relative w-[72px] h-[72px] md:w-28 md:h-28">
         <svg
           className="absolute inset-0 w-full h-full"
           viewBox="0 0 100 100"
@@ -155,14 +155,14 @@ function StoryThumbnail({
               alt=""
               className={cn(
                 "w-full h-full transition-transform duration-300 group-hover:scale-110",
-                avatarBackground ? "object-contain p-2.5" : "object-cover"
+                avatarBackground ? "object-contain p-2.5 md:p-4" : "object-cover"
               )}
             />
           </div>
         </div>
       </div>
 
-      <span className="text-xs leading-tight text-muted-foreground text-center w-20">
+      <span className="text-xs md:text-sm leading-tight text-muted-foreground group-hover:text-foreground transition-colors text-center w-20 md:w-28">
         {username}
       </span>
     </button>
@@ -261,7 +261,7 @@ function StoryContent({
             rel="noopener noreferrer"
             draggable={false}
             onClick={(e) => e.stopPropagation()}
-            className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-black hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Visit website
             <ExternalLink className="h-4 w-4" aria-hidden />

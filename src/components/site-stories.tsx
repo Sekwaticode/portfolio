@@ -87,7 +87,7 @@ export function SiteStories() {
   const [active, setActive] = useState(-1);
 
   return (
-    <ul className="flex max-w-full list-none items-start gap-3 overflow-x-auto py-2 sm:gap-5">
+    <ul className="mx-auto flex w-max max-w-full list-none items-start gap-3 overflow-x-auto py-2 sm:gap-8">
       {ROW.map(({ site, stories }, i) => (
         <li key={site.id} className="shrink-0">
           <StoryViewer

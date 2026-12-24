@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 export interface Logo {
   src: string;
   alt: string;
+  /** Extra classes for the image, such as a filter for dark logos. */
+  imageClassName?: string;
   gradient: {
     from: string;
     via: string;
@@ -50,20 +52,16 @@ const MarqueeLogoScroller = React.forwardRef<HTMLDivElement, MarqueeLogoScroller
           ref={ref}
           aria-label={title}
           className={cn(
-            'w-full bg-background text-foreground rounded-lg border overflow-hidden',
+            'w-full overflow-hidden pb-[var(--section-space)]',
             className
           )}
           {...props}
         >
           {/* Header Section */}
-          <div className="p-6 md:p-8 lg:p-10">
-            <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6 lg:gap-8 pb-6 md:pb-8 border-b">
-              <h2 className="text-3xl md:text-4xl font-semibold tracking-tighter text-balance">
-                {title}
-              </h2>
-              <p className="text-muted-foreground self-start lg:justify-self-end text-balance">
-                {description}
-              </p>
+          <div className="section pb-0">
+            <div className="section-header">
+              <h2 className="section-title">{title}</h2>
+              <p className="section-note">{description}</p>
             </div>
           </div>
 
@@ -91,7 +89,7 @@ const MarqueeLogoScroller = React.forwardRef<HTMLDivElement, MarqueeLogoScroller
                 <div
                   key={index}
                   aria-hidden={index >= logos.length || undefined}
-                  className="group relative h-24 w-40 shrink-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-secondary/70 overflow-hidden"
+                  className="group relative h-24 w-40 shrink-0 flex flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border bg-secondary overflow-hidden"
                 >
                   {/* Gradient background revealed on hover */}
                   <div
@@ -106,7 +104,7 @@ const MarqueeLogoScroller = React.forwardRef<HTMLDivElement, MarqueeLogoScroller
                   <img
                     src={logo.src}
                     alt=""
-                    className="relative h-10 w-auto object-contain"
+                    className={cn('relative h-10 w-auto object-contain', logo.imageClassName)}
                   />
                   <span className="relative text-xs font-medium">{logo.alt}</span>
                 </div>
