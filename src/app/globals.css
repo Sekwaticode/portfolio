@@ -231,6 +231,10 @@ nav {
     padding: 10rem 1rem;
   }
 
+  .stories {
+    padding-inline: 0.5rem;
+  }
+
   .about-letter {
     width: 100%;
     padding: 6rem 2rem;

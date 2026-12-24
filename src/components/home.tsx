@@ -7,7 +7,7 @@ import { SplitText } from "gsap/SplitText";
 import { AboutLetter } from "@/components/about-letter";
 import ContributionSkyline, { type ContributionDay } from "@/components/ui/contribution-skyline";
 import { MarqueeLogoScroller, type Logo } from "@/components/ui/marquee-logo-scroller";
-import { StoryViewer, type Story } from "@/components/ui/story-viewer";
+import { SiteStories } from "@/components/site-stories";
 
 gsap.registerPlugin(CustomEase, SplitText);
 CustomEase.create("hop", "0.85, 0, 0.15, 1");
@@ -24,11 +24,6 @@ const IMAGES = [
   "/portrait_2.jpg",
 ];
 const HERO_IMAGE_INDEX = 2;
-const STORIES: Story[] = [
-  { id: "portrait-3", type: "image", src: "/portrait_3.jpg" },
-  { id: "portrait-1", type: "image", src: "/portrait_1.jpg" },
-  { id: "portrait-2", type: "image", src: "/portrait_2.jpg" },
-];
 
 // Pale tints of each brand color, so the logo stays readable on hover.
 const tint = (color: string) => ({
@@ -211,7 +206,7 @@ export function Home({ githubUsername, contributions }: HomeProps) {
         <h2 id="stories-heading" className="text-sm font-semibold">
           Recent stories
         </h2>
-        <StoryViewer stories={STORIES} username={NAME} avatar="/portrait_3.jpg" />
+        <SiteStories />
       </section>
     </div>
   );

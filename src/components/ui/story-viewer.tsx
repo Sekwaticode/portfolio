@@ -3,27 +3,40 @@
 
 import * as React from "react";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Volume2, VolumeX, Pause, Loader2 } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ExternalLink, Volume2, VolumeX, Pause, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface Story {
   id: string;
-  type: "image" | "video";
+  /** "link" shows `src` as a logo above a button that opens `link.href`. */
+  type: "image" | "video" | "link";
   src: string;
   duration?: number;
+  link?: { href: string; title: string; description: string; background: string };
 }
 
 export interface StoryViewerProps {
   stories: Story[];
   username: string;
   avatar: string;
+  /** Color behind the avatar, for logos with a transparent background. */
+  avatarBackground?: string;
   timestamp?: string;
+  /** Pass both to control the viewer from outside, e.g. to chain several. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Called after the last story instead of closing. */
+  onFinish?: () => void;
   onStoryView?: (storyId: string) => void;
   onAllStoriesViewed?: () => void;
   className?: string;
 }
 
 const DEFAULT_IMAGE_DURATION = 5000;
+
+// Two viewers overlap briefly when one hands over to the next, so count them
+// rather than letting the first to leave unlock the page.
+let scrollLocks = 0;
 
 const slideVariants = {
   enter: (dir: number) => ({
@@ -62,6 +75,8 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
 interface StoryThumbnailProps {
   stories: Story[];
   username: string;
+  avatar: string;
+  avatarBackground?: string;
   viewedIndices: Set<number>;
   onClick: () => void;
   className?: string;
@@ -70,6 +85,8 @@ interface StoryThumbnailProps {
 function StoryThumbnail({
   stories,
   username,
+  avatar,
+  avatarBackground,
   viewedIndices,
   onClick,
   className,
@@ -78,16 +95,6 @@ function StoryThumbnail({
   const gapDegrees = segmentCount > 1 ? 12 : 0;
   const segmentDegrees = (360 - gapDegrees * segmentCount) / segmentCount;
   const allViewed = viewedIndices.size === stories.length;
-
-  const lastStory = stories[stories.length - 1];
-  const thumbnailImage = React.useMemo(() => {
-    for (let i = stories.length - 1; i >= 0; i--) {
-      if (stories[i].type === "image") {
-        return stories[i].src;
-      }
-    }
-    return null;
-  }, [stories]);
 
   return (
     <button
@@ -139,28 +146,23 @@ function StoryThumbnail({
         </svg>
 
         <div className="absolute inset-[5px] rounded-full bg-background p-[2px]">
-          <div className="w-full h-full rounded-full overflow-hidden bg-muted">
-            {lastStory.type === "video" ? (
-              <video
-                src={lastStory.src}
-                poster={thumbnailImage || undefined}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                muted
-                playsInline
-                preload="metadata"
-              />
-            ) : (
-              <img
-                src={lastStory.src}
-                alt={`${username}'s story`}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-              />
-            )}
+          <div
+            className="w-full h-full rounded-full overflow-hidden bg-muted"
+            style={{ background: avatarBackground }}
+          >
+            <img
+              src={avatar}
+              alt=""
+              className={cn(
+                "w-full h-full transition-transform duration-300 group-hover:scale-110",
+                avatarBackground ? "object-contain p-2.5" : "object-cover"
+              )}
+            />
           </div>
         </div>
       </div>
 
-      <span className="text-xs text-muted-foreground truncate max-w-[80px]">
+      <span className="text-xs leading-tight text-muted-foreground text-center w-20">
         {username}
       </span>
     </button>
@@ -238,7 +240,35 @@ function StoryContent({
           <Loader2 className="w-10 h-10 text-white animate-spin" />
         </div>
       )}
-      {story.type === "video" ? (
+      {story.type === "link" && story.link ? (
+        <div
+          className="flex h-full w-full flex-col items-center justify-center gap-6 px-10 text-center text-white"
+          style={{ background: story.link.background }}
+        >
+          <img
+            src={story.src}
+            alt=""
+            draggable={false}
+            className="mb-4 h-auto max-h-40 w-auto max-w-[75%] object-contain"
+            onLoad={onImageLoad}
+            onError={onImageLoad}
+          />
+          <h3 className="text-2xl font-semibold">{story.link.title}</h3>
+          <span className="max-w-xs text-white/80">{story.link.description}</span>
+          <a
+            href={story.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            draggable={false}
+            onClick={(e) => e.stopPropagation()}
+            className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-black hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            Visit website
+            <ExternalLink className="h-4 w-4" aria-hidden />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+      ) : story.type === "video" ? (
         <video
           ref={videoRef}
           src={story.src}
@@ -263,7 +293,7 @@ function StoryContent({
           src={story.src}
           alt=""
           className={cn(
-            "w-full h-full object-contain transition-opacity duration-200",
+            "w-full h-full object-contain pt-16 transition-opacity duration-200",
             isInitialLoading ? "opacity-0" : "opacity-100"
           )}
           onLoad={onImageLoad}
@@ -277,10 +307,12 @@ interface StoryViewerModalProps {
   stories: Story[];
   username: string;
   avatar: string;
+  avatarBackground?: string;
   timestamp?: string;
   initialIndex: number;
   viewedIndices: Set<number>;
   onClose: () => void;
+  onFinish: () => void;
   onStoryChange: (index: number) => void;
 }
 
@@ -288,10 +320,12 @@ function StoryViewerModal({
   stories,
   username,
   avatar,
+  avatarBackground,
   timestamp,
   initialIndex,
   viewedIndices,
   onClose,
+  onFinish,
   onStoryChange,
 }: StoryViewerModalProps) {
   const [currentIndex, setCurrentIndex] = React.useState(initialIndex);
@@ -327,9 +361,9 @@ function StoryViewerModal({
     if (currentIndex < stories.length - 1) {
       goToIndex(currentIndex + 1, 1);
     } else {
-      onClose();
+      onFinish();
     }
-  }, [currentIndex, stories.length, onClose, goToIndex]);
+  }, [currentIndex, stories.length, onFinish, goToIndex]);
 
   const goToPrevious = React.useCallback(() => {
     if (currentIndex > 0) {
@@ -491,9 +525,10 @@ function StoryViewerModal({
   }, [goToNext, goToPrevious, onClose]);
 
   React.useEffect(() => {
+    scrollLocks++;
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      if (--scrollLocks === 0) document.body.style.overflow = "";
     };
   }, []);
 
@@ -530,8 +565,15 @@ function StoryViewerModal({
 
           <div className="flex items-center justify-between px-4 mt-3">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full overflow-hidden">
-                <img src={avatar} alt={username} className="w-full h-full object-cover" />
+              <div
+                className="w-8 h-8 rounded-full overflow-hidden"
+                style={{ background: avatarBackground }}
+              >
+                <img
+                  src={avatar}
+                  alt=""
+                  className={cn("w-full h-full", avatarBackground ? "object-contain p-1" : "object-cover")}
+                />
               </div>
               <div className="flex flex-col">
                 <span className="text-white text-sm font-medium">{username}</span>
@@ -674,14 +716,26 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
       stories,
       username,
       avatar,
+      avatarBackground,
       timestamp,
+      open,
+      onOpenChange,
+      onFinish,
       onStoryView,
       onAllStoriesViewed,
       className,
     },
     ref
   ) => {
-    const [isOpen, setIsOpen] = React.useState(false);
+    const [innerOpen, setInnerOpen] = React.useState(false);
+    const isOpen = open ?? innerOpen;
+    const setIsOpen = React.useCallback(
+      (next: boolean) => {
+        setInnerOpen(next);
+        onOpenChange?.(next);
+      },
+      [onOpenChange]
+    );
     const [viewedIndices, setViewedIndices] = React.useState<Set<number>>(() => new Set());
     const thumbnailRef = React.useRef<HTMLDivElement>(null);
 
@@ -694,11 +748,11 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
 
     const handleOpen = React.useCallback(() => {
       setIsOpen(true);
-    }, []);
+    }, [setIsOpen]);
 
     const handleClose = React.useCallback(() => {
       setIsOpen(false);
-    }, []);
+    }, [setIsOpen]);
 
     const handleStoryChange = React.useCallback(
       (index: number) => {
@@ -727,6 +781,8 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
             <StoryThumbnail
               stories={stories}
               username={username}
+              avatar={avatar}
+              avatarBackground={avatarBackground}
               viewedIndices={viewedIndices}
               onClick={handleOpen}
             />
@@ -739,10 +795,12 @@ const StoryViewer = React.forwardRef<HTMLDivElement, StoryViewerProps>(
               stories={stories}
               username={username}
               avatar={avatar}
+              avatarBackground={avatarBackground}
               timestamp={timestamp}
               initialIndex={firstUnviewedIndex}
               viewedIndices={viewedIndices}
               onClose={handleClose}
+              onFinish={onFinish ?? handleClose}
               onStoryChange={handleStoryChange}
             />
           )}
