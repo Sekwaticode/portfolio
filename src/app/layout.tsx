@@ -15,7 +15,7 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio",
+  title: "Lebogang Sekwati",
   description: "Portfolio and resume",
 };
 
