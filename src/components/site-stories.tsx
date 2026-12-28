@@ -55,6 +55,17 @@ const SITES: Site[] = [
     roundIcon: true,
   },
   {
+    id: "triagedesk",
+    name: "TriageDesk",
+    description: "IT support for small businesses, with AI triage a technician approves.",
+    href: "https://ithelpdeskapp.netlify.app/login",
+    icon: "icon.svg",
+    logo: "logo.svg",
+    background: "#121212",
+    screens: 2,
+    featured: true,
+  },
+  {
     id: "sekwaticode",
     name: "Sekwaticode",
     description: "Websites and software built to grow.",

@@ -43,6 +43,13 @@ const FAQS = [
     ],
   },
   {
+    question: "Any other interesting projects you'd like to tell us about?",
+    answer: [
+      "TriageDesk, an IT help desk for small businesses. Clients describe a problem in plain English, AI suggests a priority and drafts a reply, and nothing is sent until a technician approves it.",
+      "I built it with Next.js and Supabase, and the database itself keeps each company's tickets private. You can try the live demo as a client or a technician from Recent work.",
+    ],
+  },
+  {
     question: "Do you have a qualification?",
     answer: [
       "Yes. I hold the National Certificate: Information Technology: Systems Development, at NQF Level 5.",
