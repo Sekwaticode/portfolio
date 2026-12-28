@@ -16,8 +16,18 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes the link preview image an absolute URL, which X, WhatsApp, etc. require
+  metadataBase: new URL("https://lebogangsekwati.netlify.app"),
   title: "Lebogang Sekwati",
   description: "Portfolio of Lebogang Sekwati, designer and front-end developer working with React, Next.js, TypeScript and Tailwind CSS.",
+  // Link previews. The image is opengraph-image.jpg in this folder; each page's own
+  // title and description are used, so don't set them here.
+  openGraph: {
+    type: "website",
+    siteName: "Lebogang Sekwati",
+    locale: "en_ZA",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
